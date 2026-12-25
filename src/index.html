@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data: blob:; script-src 'unsafe-inline'; style-src 'unsafe-inline'; worker-src blob:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>ThermalVision · 脉冲热成像反演</title>
+<style>/*styles*/</style>
+</head>
+<body>
+<header>
+  <div class="brand"><svg viewBox="0 0 40 40" width="36" height="36"><defs><linearGradient id="heat" x2=".8" y2="1"><stop stop-color="#fff597"/><stop offset=".42" stop-color="#ff904e"/><stop offset=".72" stop-color="#fe5b96"/><stop offset="1" stop-color="#8968fe"/></linearGradient></defs><path d="M2 15 20 5l18 10-18 10Z" fill="url(#heat)"/><path d="m3 21 17 9.5L37 21M3 27l17 9.5L37 27" fill="none" stroke="#6adadf" stroke-width="2.6" stroke-linejoin="round"/><path d="M10 15q6-5 11-4t8 4q-9 8-19 0" fill="none" stroke="white" opacity=".7"/></svg>ThermalVision</div>
+  <span class="sub">脉冲热成像反演</span>
+  <div class="spacer"></div>
+  <span class="status"><i></i>本地计算</span>
+  <button id="language" title="English / 中文" aria-label="English / 中文">EN</button>
+  <button id="help" title="使用指南" aria-label="使用指南" class="plain" data-ico="book">使用指南</button>
+  <button id="export" data-ico="out">导出结果</button>
+</header>
+<main>
+ <aside class="card">
+  <section>
+   <h2 data-ico="db">实验数据</h2>
+   <div class="dataset"><span class="tag" id="type">模拟</span><strong id="filename">三缺陷标准试样</strong><div id="shape" class="mono"></div></div>
+   <div class="btns"><button id="import" data-ico="in">导入数据</button><button id="sim" data-ico="cube">模拟试样</button></div>
+   <input id="file" type="file" accept=".csv,.tsv,.txt,.json" hidden>
+   <button id="example" class="text" data-ico="download">下载示例 CSV</button>
+  </section>
+  <section class="parameters">
+   <h2 data-ico="tune">反演参数<button class="text" id="reset">恢复默认</button></h2>
+   <label for="alpha">厚向热扩散率 α</label>
+   <div class="field"><input id="alpha" type="number" step="any" value="1.2"><span>mm²/s</span></div>
+   <label for="pitch">像素间距</label>
+   <div class="field"><input id="pitch" type="number" step="any" value="0.4"><span>mm/px</span></div>
+   <label for="min">深度搜索范围 <span class="unit">mm</span></label>
+   <div class="range"><input id="min" aria-label="最小深度" type="number" step="any" value="0.3"><span>–</span><input id="max" aria-label="最大深度" type="number" step="any" value="4"></div>
+   <details id="advanced"><summary>高级参数</summary>
+    <label for="adaptive">横向尺度拟合</label><select id="adaptive"><option value="1">自适应 · 模型选择</option><option value="0">固定 · 复现 1.0</option></select>
+    <label for="ratio">面内 / 厚向扩散率比</label><input type="number" id="ratio" step="any" value="1">
+    <label for="sigma">检出阈值 <span class="unit">σ</span></label><input type="number" id="sigma" step="any" value="6">
+    <label for="area">最小面积 <span class="unit">px</span></label><input type="number" id="area" value="9">
+   </details>
+   <button class="primary" id="run" data-ico="scan">运行反演</button>
+   <p id="dirty" hidden>参数已改动，图表仍显示上次结果</p>
+  </section>
+  <section class="note"><h2 data-ico="pulse">求解信息</h2><div id="info"></div></section>
+ </aside>
+ <div class="workspace">
+  <div class="pair top">
+   <article class="card map">
+    <h2 data-ico="frame">表面温差<span id="temp" class="measure"></span><button id="mark" class="icon active" title="显示 / 隐藏区域轮廓" aria-label="显示或隐藏区域轮廓" data-ico="focus"></button><button data-png="frame" class="icon" aria-label="保存温差图" title="保存温差图" data-ico="camera"></button></h2>
+    <div class="view"><canvas id="frame" aria-label="随时间变化的温差图，单击异常可切换分析对象"></canvas></div>
+   </article>
+   <article class="card map">
+    <h2 data-ico="layers">深度重建<div class="tabs" id="modes"><button data-mode="3d" class="on">3D</button><button data-mode="depth">深度</button><button data-mode="error">残差</button></div><button id="inspect" data-ico="expand" title="打开三维精查" aria-label="打开三维精查">三维精查</button><button data-png="depth" class="icon" title="保存重建图" aria-label="保存重建图" data-ico="camera"></button></h2>
+    <div class="view"><canvas id="depth" aria-label="深度重建视图，拖动旋转，双击复位"></canvas></div>
+   </article>
+  </div>
+  <div class="card player">
+   <button id="play" class="icon" title="播放或暂停" aria-label="播放或暂停" data-ico="play"></button>
+   <button id="back" title="上一帧" aria-label="上一帧" class="icon" data-ico="back"></button>
+   <button id="next" title="下一帧" aria-label="下一帧" class="icon" data-ico="next"></button>
+   <span id="time" class="mono"></span><input type="range" value="0" min="0" max="60" id="timeline" aria-label="采样帧"><span id="counter" class="mono"></span>
+   <button id="speed" title="切换播放速度">1×</button>
+  </div>
+  <div class="pair bottom">
+   <article class="card graph">
+    <h2 data-ico="line">温差响应<span class="label" id="selected"></span><small class="leg"><em></em>观测<b></b>模型</small><button data-png="curve" class="icon" title="保存响应图" aria-label="保存响应图" data-ico="camera"></button></h2>
+    <div class="view"><canvas id="curve" aria-label="中心区域观测与预测温差曲线，单击设置时间"></canvas></div>
+    <div id="metrics"></div>
+   </article>
+   <article class="card table">
+    <h2 data-ico="list">异常区域<span id="count" class="label"></span><button class="text" id="sensitivity">敏感性分析</button><button class="text" id="verify" data-ico="check">对照真值</button></h2>
+    <div id="rows"></div>
+    <div id="message"></div>
+   </article>
+  </div>
+  <footer><span>研究用途 · 估计值依赖材料参数与模型假设</span><span class="mono">THERMALVISION &nbsp; 1.1</span></footer>
+ </div>
+</main>
+<dialog id="studio" aria-labelledby="studioTitle">
+  <div class="stHead"><h2 id="studioTitle" data-ico="cube">三维精查</h2><span class="sub">ThermalVision</span>
+  <div class="spacer"></div><button id="obj" data-ico="download">导出 OBJ</button><button class="icon" data-png="cad" data-ico="camera" title="保存三维视图" aria-label="保存三维视图"></button>
+  <button id="stClose" class="icon" data-ico="close" aria-label="关闭" title="关闭"></button></div>
+  <div class="stBody">
+    <div class="stLeft">
+      <div class="stTools">
+       <div id="views" class="tabs"><button data-side="iso" class="on">轴测</button><button data-side="top">俯视</button><button data-side="front">正视</button><button data-side="right">右视</button></div>
+       <button id="fit" class="icon" aria-label="适配视图" title="适配视图" data-ico="scan"></button>
+       <button id="closer" class="icon" title="放大" aria-label="放大">＋</button><button id="farther" class="icon" title="缩小" aria-label="缩小">−</button>
+       <div class="spacer"></div><button id="measure" data-ico="ruler" aria-pressed="false">两点测量</button>
+      </div>
+      <div class="view" id="cadView"><canvas id="cad" aria-label="交互式三维网格"></canvas><span id="stHover" hidden></span></div>
+      <div class="stFoot"><span id="navHelp">拖动旋转 · 滚轮缩放 · 右键平移 · 双击复位</span><span id="stZoom"></span></div>
+      <div id="cutPanel">
+       <div class="cutBar"><h2 data-ico="slice">深度剖面</h2><div class="tabs" id="axis"><button class="on" data-axis="X">XZ</button><button data-axis="Y">YZ</button></div>
+         <input type="range" id="row" min="0" step="1" aria-label="剖面位置">
+         <span id="coord">Y</span><input id="plane" type="number" aria-label="剖面坐标"><span>mm</span>
+         <button id="saveCut" class="text" data-ico="download">CSV</button>
+       </div><div class="view"><canvas id="profile" aria-label="沿采样线的深度"></canvas></div>
+      </div>
+    </div>
+    <div class="stRight">
+      <section>
+        <h2 data-ico="focus">分析区域<button id="solo" class="text" aria-pressed="false">仅看选区</button></h2>
+        <div id="roiList"></div>
+        <div id="details"></div>
+        <button id="focusROI" data-ico="frame">聚焦选区</button>
+      </section>
+      <section>
+       <h2 data-ico="layers">视图设置</h2>
+       <label class="stScale">Z 轴倍率<select id="zscale"><option value="0">自动</option><option value="1">1 ∶ 1</option><option value="2">2 ×</option><option value="4">4 ×</option><option value="8">8 ×</option></select></label>
+       <label class="toggle"><input type="checkbox" id="wire" checked>三角网格</label>
+       <label class="toggle"><input type="checkbox" id="labels" checked>深度标注</label>
+       <label class="toggle"><input type="checkbox" id="cut" checked>显示剖切面</label>
+       <div class="heatStrip"></div><div class="heatCaption">区域相对峰值 <b>48% – 100%</b></div>
+      </section>
+      <section>
+       <h2 data-ico="ruler">测量结果<button id="clear" class="text">清除</button></h2>
+       <div id="readout" aria-live="polite"></div>
+       <p>距离按原始毫米坐标计算，不受显示倍率影响。曲面仅代表估计深度。</p>
+      </section>
+    </div>
+  </div>
+</dialog>
+<dialog id="dialog"><div class="dhead"><h2 id="dtitle"></h2><button id="close" class="icon" aria-label="关闭" data-ico="close"></button></div><div id="content"></div></dialog>
+<div id="busy"><div><div class="spinner"></div><strong id="task">正在生成试样</strong><progress max="1" value=".03"></progress><button id="cancel">取消</button></div></div>
+<div id="toast" role="status" hidden></div><div id="tip" hidden></div>
+<script>/*program*/</script>
+</body></html>
