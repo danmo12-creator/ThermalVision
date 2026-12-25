@@ -1,6 +1,6 @@
 {
   "name": "thermalvision",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "Offline pulsed thermography inversion lab",
   "private": true,
   "type": "module",

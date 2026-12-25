@@ -1410,3 +1410,5 @@ body:has(#studio[open]) {
     gap: 2px;
   }
 }
+
+.research-maps:not([hidden]) {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(160px,100%),1fr));gap:12px;margin:.75rem 0}.research-maps figure {margin:0}.research-maps canvas {width:100%;height:auto;image-rendering:pixelated;border:1px solid #385064}.research-maps figcaption {font-size:.82rem;color:#bccbda}#refFile {max-width:100%}#refSummary,#pptSummary {margin:.5rem 0}

@@ -15,5 +15,47 @@ export function compare(truth, results, pitch) {
   }
   const rows = truth.map((t) => ({ t, g: matched.get(t) }));
   const total = rows.reduce((sum, { t, g }) => sum + (g ? Math.abs(g.d - t.z) : 0), 0);
-  return { rows, n: used.size, extra: results.length - used.size, mae: used.size ? total / used.size : null };
+  return {
+    rows,
+    unmatched: results.filter((g) => !used.has(g)),
+    n: used.size,
+    extra: results.length - used.size,
+    mae: used.size ? total / used.size : null,
+  };
+}
+
+export function parseReference(text, { w, h, pitch }) {
+  const [head, ...lines] = text
+    .replace(/^\uFEFF/, '')
+    .trim()
+    .split(/\r?\n/);
+  if (head.trim() !== 'x_mm,y_mm,z_mm,diameter_mm' || !lines.length || lines.length > 32)
+    throw Error('请按模板提供 1–32 个参考缺陷');
+  return lines.map((line) => {
+    const v = line.split(',').map((n) => (n.trim() ? Number(n) : NaN));
+    const [x, y, z, d] = v;
+    if (
+      v.length !== 4 ||
+      !v.every(Number.isFinite) ||
+      x < 0 ||
+      y < 0 ||
+      x > w * pitch ||
+      y > h * pitch ||
+      z <= 0 ||
+      d <= 0
+    )
+      throw Error('请检查坐标范围、深度和直径');
+    return { x, y, z, d };
+  });
+}
+export function validationCSV(report) {
+  return [
+    'status,x_mm,y_mm,z_mm,diameter_mm,id,estimated_x_mm,estimated_y_mm,estimated_z_mm,error_mm',
+    ...report.rows.map(({ t, g }) =>
+      [g ? 'matched' : 'missed', t.x, t.y, t.z, t.d, g?.label, g?.x, g?.cy, g?.d, g ? g.d - t.z : ''].join(
+        ',',
+      ),
+    ),
+    ...report.unmatched.map((g) => ['extra', '', '', '', '', g.label, g.x, g.cy, g.d, ''].join(',')),
+  ].join('\n');
 }

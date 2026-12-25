@@ -1,0 +1,7 @@
+node_modules/
+tmp/
+*.zip
+
+dist/
+
+__pycache__/

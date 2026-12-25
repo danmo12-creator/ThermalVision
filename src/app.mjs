@@ -1,4 +1,5 @@
 import { t as tr, languageSwitcher } from './i18n.mjs';
+import { research } from './research.mjs';
 import { openStudio } from './studio.mjs';
 import { iso, zoomAt } from './mesh.mjs';
 import { compare } from './verify.mjs';
@@ -31,6 +32,7 @@ function show(title, content) {
   dialog.showModal();
   dialog.scrollTop = 0;
 }
+on('research', () => research(state, show));
 on('close', () => dialog.close());
 dialog.onclick = (e) => {
   if (e.target === dialog) {
@@ -115,7 +117,7 @@ function start({ simulation, file, name, params, spacing } = {}) {
         maxError: maxError || 1,
         name: name || file?.name || state?.name || '模拟试样',
       };
-      setFields(data.p, pitch);
+      setFields(data.p, data.data.pitch);
       dirty();
       updateDataset();
       if (r.results.length === 32) say('仅保留信号最强的 32 个候选区');
@@ -561,7 +563,7 @@ on('verify', () => {
    truth.length
      ? `<div style="overflow:auto"><table><thead><tr><th>编号</th><th>中心 x, y</th><th>真实埋深</th><th>反演埋深</th><th>偏差</th></tr></thead>
  <tbody>${rows.map(({ t, g }) => '<tr><td>' + (g ? label(g.label) : '漏检') + '</td><td>' + fmt(t.x, 1) + ', ' + fmt(t.y, 1) + '</td><td>' + fmt(t.z) + '</td><td>' + (g ? fmt(g.d) : '—') + '</td><td>' + (g ? (g.d >= t.z ? '+' : '') + fmt(g.d - t.z) : '—') + '</td></tr>').join('')}</tbody></table></div>
- <p>单位为 mm。匹配区域的平均绝对误差 <code>${fmt(mae, 3)} mm</code>。正偏差表示估计偏深。</p>
+ <p>单位为 mm。匹配区域的平均绝对误差 <code>${(mae === null ? '—' : fmt(mae, 3))} mm</code>。正偏差表示估计偏深。</p>
  <p>只按平面位置由近到远一一匹配，容许距离取真值半径和像素间距中的较大值。漏检和多余检出不参与误差均值。</p>`
      : '<p>此试样没有设置缺陷，所有检出均为误检。</p>'
  }

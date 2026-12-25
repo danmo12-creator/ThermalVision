@@ -1,4 +1,4 @@
-ThermalVision 1.1  |  脉冲热成像反演工作台
+ThermalVision 1.2  |  脉冲热成像反演工作台
 
 一、打开
 完整解压 ZIP 后，双击 ThermalVision.html，用近期的 Microsoft Edge 或 Chrome 打开。
@@ -35,3 +35,5 @@ time_s 为脉冲结束后的秒数，必须大于零。输入温差的单位为 
 高拟合优度不保证埋深正确，未检出也不能证明没有缺陷。
 若页面打开异常，请确认已解压，并在独立浏览器标签页打开 HTML，避免使用文件预览器。
 如需了解算法、误差和数据格式，请阅读随附的“方法说明.md”。
+
+1.2 科研分析：主界面左侧点击「科研分析」，可选择频点导出幅值与相位，或上传独立参考 CSV 查看漏检、多检和埋深误差。FLIR/COMSOL 离线桥分别见 docs/flir.md、docs/comsol.md；完整解释见 docs/research.md。

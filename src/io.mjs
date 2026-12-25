@@ -35,6 +35,17 @@ function dimensions(w, h, count) {
 }
 export function parseCSV(raw, pitch) {
   checkPitch(pitch);
+  // Both research converters record the calibrated pitch. Re-solving from
+  // the interface still allows an explicit manual calibration override.
+  const hints = Array.from(
+    raw.matchAll(/^[#%]\s*(?:ThermalVision\s+)?pixel_pitch_mm\s*[=,]\s*([^\r\n]+)\s*$/gim),
+    (m) => m[1].trim(),
+  );
+  if (hints.length) {
+    for (const v of hints) checkPitch(v);
+    if (hints.some((v) => Number(v) !== Number(hints[0]))) fail('Conflicting pixel_pitch_mm metadata');
+    pitch = Number(hints[0]);
+  }
   const lines = raw
     .replace(/^\uFEFF/, '')
     .trim()

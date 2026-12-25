@@ -255,5 +255,6 @@
   "网格顶点": "Vertex",
   "无效的拟合模式": "Invalid fitting mode",
   "打开“三维精查”查看网格。滚轮缩放，右键或按住 Shift 拖动平移。点击编号标签捕捉中心拟合点，点击曲面捕捉像素顶点。测量使用未拉伸的毫米坐标。剖面坐标吸附到最近像素中心，空白表示没有有效估计。OBJ 使用毫米，坐标为 (X, −Y, −Z)。": "Open Inspect 3D for the mesh. Scroll to zoom and right-drag or Shift-drag to pan. Click a label for a fitted center or a surface for a pixel vertex. Measurements use unscaled millimeters. Slices snap to pixel centers. Gaps lack valid estimates. OBJ uses mm and (X, −Y, −Z).",
-  "默认在上升段拟合横向有效尺度，按信息准则选择是否放宽。自适应模式可能增大峰后误差。在高级参数中可切回固定尺度。敏感性分析保持已选尺度系数不变。": "The default mode profiles lateral scale on the rising segment using an information criterion. This can increase post-peak error. Select fixed scale in advanced settings for comparison. Sensitivity keeps the fitted factor fixed."
+  "默认在上升段拟合横向有效尺度，按信息准则选择是否放宽。自适应模式可能增大峰后误差。在高级参数中可切回固定尺度。敏感性分析保持已选尺度系数不变。": "The default mode profiles lateral scale on the rising segment using an information criterion. This can increase post-peak error. Select fixed scale in advanced settings for comparison. Sensitivity keeps the fitted factor fixed.",
+  "科研分析": "Research tools"
 }

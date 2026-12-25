@@ -83,7 +83,7 @@ export async function pack(s) {
     'settings.json': strToU8(
       JSON.stringify(
         {
-          version: '1.1.0',
+          version: '1.2.0',
           model: 'finite disk, 10 echoes',
           ...s.p,
           pitch,
@@ -99,7 +99,7 @@ export async function pack(s) {
       ),
     ),
     'README.txt': strToU8(
-      'ThermalVision 1.1 · 反演分析包\r\n' +
+      'ThermalVision 1.2 · 反演分析包\r\n' +
         '用 ThermalVision 导入 session.tv.json 重算，内含扣除参考后的所有温差帧和参数。\r\n' +
         'regions.csv 是中心区域拟合。curves.csv 末段为峰后外推，残差 = 观测 − 模型。\r\n' +
         'pixels.csv 中无分区的估计留空。坐标为像素中心，左上为原点，右及下为正。\r\n' +
