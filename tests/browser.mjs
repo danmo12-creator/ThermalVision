@@ -96,6 +96,20 @@ try {
   await p.waitForSelector('#pptPlots:not([hidden])');
   assert.match(await get('#pptSummary'), /Hz.*mm/);
   assert.ok(await p.$eval('#pptAmp', (el) => el.width >= 4 && el.height >= 4));
+  await click('#pptPhase');
+  assert.match(await get('#pptReadout'), /px.*A = .* K.*φ =/);
+  const firstSummary = await get('#pptSummary');
+  await set('#pptBin', '1.5');
+  assert.ok(await p.$('#pptPlots[hidden]'));
+  assert.ok(await p.$('#pptReadout[hidden]'));
+  assert.ok(await p.$('#pptCSV:disabled'));
+  await click('#pptRun');
+  assert.match(await get('#pptSummary'), /整数/);
+  await set('#pptBin', '2');
+  await click('#pptRun');
+  assert.notEqual(await get('#pptSummary'), firstSummary);
+  assert.match(await get('#pptSummary'), /Hz/);
+  await shot('phase');
   await click('#pptCSV');
   assert.match(readFileSync(await file('ThermalVision-phase.csv'), 'utf8'), /amplitude_K,phase_deg/);
   await (await p.$('#refFile')).uploadFile(resolve('examples/reference.csv'));
@@ -116,6 +130,27 @@ try {
   const oldVol = await p.$eval('#tvVolumeXY', (e) => e.toDataURL());
   await p.select('#tvVolumeTime', '2');
   assert.notEqual(await p.$eval('#tvVolumeXY', (e) => e.toDataURL()), oldVol);
+  // Each scientific map must remain inside its own panel, including on a phone.
+  for (const width of [1440, 360]) {
+    await p.setViewport({ width, height: 900 });
+    for (const selector of ['#pptAmp', '#pptPhase', '#tvVolumeXY', '#tvVolumeXZ', '#tvVolumeYZ']) {
+      const inside = await p.$eval(selector, (el) => {
+        const c = el.getBoundingClientRect(),
+          b = el.parentElement.getBoundingClientRect();
+        return (
+          c.width > 0 &&
+          c.height > 0 &&
+          c.left >= b.left - 1 &&
+          c.right <= b.right + 1 &&
+          c.top >= b.top - 1 &&
+          c.bottom <= b.bottom + 1
+        );
+      });
+      assert.ok(inside, selector + ' outside its panel at ' + width);
+    }
+    assert.ok(await p.$eval('#dialog', (d) => d.scrollWidth <= d.clientWidth + 1));
+  }
+  await p.setViewport({ width: 1440, height: 900 });
   await shot('research');
   await click('#close');
   await click('#inspect');
