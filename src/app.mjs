@@ -1,4 +1,5 @@
 import { t as tr, languageSwitcher } from './i18n.mjs';
+import { research } from './research.mjs';
 import { openStudio } from './studio.mjs';
 import { iso, zoomAt } from './mesh.mjs';
 import { compare } from './verify.mjs';
@@ -31,6 +32,7 @@ function show(title, content) {
   dialog.showModal();
   dialog.scrollTop = 0;
 }
+on('research', () => research(state, show));
 on('close', () => dialog.close());
 dialog.onclick = (e) => {
   if (e.target === dialog) {
@@ -115,7 +117,7 @@ function start({ simulation, file, name, params, spacing } = {}) {
         maxError: maxError || 1,
         name: name || file?.name || state?.name || '模拟试样',
       };
-      setFields(data.p, pitch);
+      setFields(data.p, data.data.pitch);
       dirty();
       updateDataset();
       if (r.results.length === 32) say('仅保留信号最强的 32 个候选区');
@@ -561,7 +563,7 @@ on('verify', () => {
    truth.length
      ? `<div style="overflow:auto"><table><thead><tr><th>编号</th><th>中心 x, y</th><th>真实埋深</th><th>反演埋深</th><th>偏差</th></tr></thead>
  <tbody>${rows.map(({ t, g }) => '<tr><td>' + (g ? label(g.label) : '漏检') + '</td><td>' + fmt(t.x, 1) + ', ' + fmt(t.y, 1) + '</td><td>' + fmt(t.z) + '</td><td>' + (g ? fmt(g.d) : '—') + '</td><td>' + (g ? (g.d >= t.z ? '+' : '') + fmt(g.d - t.z) : '—') + '</td></tr>').join('')}</tbody></table></div>
- <p>单位为 mm。匹配区域的平均绝对误差 <code>${fmt(mae, 3)} mm</code>。正偏差表示估计偏深。</p>
+ <p>单位为 mm。匹配区域的平均绝对误差 <code>${(mae === null ? '—' : fmt(mae, 3))} mm</code>。正偏差表示估计偏深。</p>
  <p>只按平面位置由近到远一一匹配，容许距离取真值半径和像素间距中的较大值。漏检和多余检出不参与误差均值。</p>`
      : '<p>此试样没有设置缺陷，所有检出均为误检。</p>'
  }
@@ -573,6 +575,7 @@ on('help', () =>
   show(
     '使用指南',
     `
+ <p class="highlight"><strong>从表面温度，洞察内部结构。</strong></p>
  <h3>01　从一个已知试样开始</h3>
  <p>左图是脉冲加热后试样表面相对健康区的温差。单击轮廓内的像素、右图标记或表格行切换分析区域。点击曲线可跳到对应帧。空格播放或暂停，左右键逐帧查看。播放按帧等间隔，曲线使用实际时间。</p>
  <p>拖动三维图旋转，双击复位。盒子高度表示深度搜索上限，彩色面片表示逐像素估计的深度，颜色对应区域内相对峰值强度。编号旁为区域中心的拟合深度。二维残差图显示拟合段均方根误差。</p>

@@ -91,6 +91,68 @@ try {
   await done();
   await p.waitForSelector('#rows tr[data-id="3"]');
   await shot('preview');
+  await click('#research');
+  await click('#pptRun');
+  await p.waitForSelector('#pptPlots:not([hidden])');
+  assert.match(await get('#pptSummary'), /Hz.*mm/);
+  assert.ok(await p.$eval('#pptAmp', (el) => el.width >= 4 && el.height >= 4));
+  await click('#pptPhase');
+  assert.match(await get('#pptReadout'), /px.*A = .* K.*φ =/);
+  const firstSummary = await get('#pptSummary');
+  await set('#pptBin', '1.5');
+  assert.ok(await p.$('#pptPlots[hidden]'));
+  assert.ok(await p.$('#pptReadout[hidden]'));
+  assert.ok(await p.$('#pptCSV:disabled'));
+  await click('#pptRun');
+  assert.match(await get('#pptSummary'), /整数/);
+  await set('#pptBin', '2');
+  await click('#pptRun');
+  assert.notEqual(await get('#pptSummary'), firstSummary);
+  assert.match(await get('#pptSummary'), /Hz/);
+  await shot('phase');
+  await click('#pptCSV');
+  assert.match(readFileSync(await file('ThermalVision-phase.csv'), 'utf8'), /amplitude_K,phase_deg/);
+  await (await p.$('#refFile')).uploadFile(resolve('examples/reference.csv'));
+  await p.waitForFunction(() => !document.getElementById('refCSV').disabled);
+  assert.match(await get('#refSummary'), /3\/3/);
+  await click('#refCSV');
+  assert.equal(
+    readFileSync(await file('ThermalVision-validation.csv'), 'utf8')
+      .split('\n')
+      .filter((line) => line.startsWith('matched,')).length,
+    3,
+  );
+  await p.select('#tvVolumeUnit', 'mm');
+  await (await p.$('#tvVolumeFile')).uploadFile(resolve('examples/volume.csv'));
+  await p.waitForSelector('#tvVolumeXY');
+  for (const plane of ['XY', 'XZ', 'YZ'])
+    assert.ok(await p.$eval('#tvVolume' + plane, (e) => e.width > 1 && e.height > 1));
+  const oldVol = await p.$eval('#tvVolumeXY', (e) => e.toDataURL());
+  await p.select('#tvVolumeTime', '2');
+  assert.notEqual(await p.$eval('#tvVolumeXY', (e) => e.toDataURL()), oldVol);
+  // Each scientific map must remain inside its own panel, including on a phone.
+  for (const width of [1440, 360]) {
+    await p.setViewport({ width, height: 900 });
+    for (const selector of ['#pptAmp', '#pptPhase', '#tvVolumeXY', '#tvVolumeXZ', '#tvVolumeYZ']) {
+      const inside = await p.$eval(selector, (el) => {
+        const c = el.getBoundingClientRect(),
+          b = el.parentElement.getBoundingClientRect();
+        return (
+          c.width > 0 &&
+          c.height > 0 &&
+          c.left >= b.left - 1 &&
+          c.right <= b.right + 1 &&
+          c.top >= b.top - 1 &&
+          c.bottom <= b.bottom + 1
+        );
+      });
+      assert.ok(inside, selector + ' outside its panel at ' + width);
+    }
+    assert.ok(await p.$eval('#dialog', (d) => d.scrollWidth <= d.clientWidth + 1));
+  }
+  await p.setViewport({ width: 1440, height: 900 });
+  await shot('research');
+  await click('#close');
   await click('#inspect');
   await shot('studio');
   await click('#measure');
@@ -235,6 +297,33 @@ try {
   await click('#verify');
   assert.match(await get('#content'), /0.012 mm/);
   await click('#close');
+  if (process.env.THERMALVISION_COMSOL_CSV) {
+    await open(resolve(process.env.THERMALVISION_COMSOL_CSV));
+    assert.match(await get('#shape'), /8 × 8 px.*12 帧/);
+    assert.equal(await p.$eval('#pitch', (e) => +e.value), 1);
+    await click('#research');
+    await click('#pptRun');
+    assert.match(await get('#pptSummary'), /Hz/);
+    await click('#close');
+    console.log('Real COMSOL 6 transient CSV -> UI -> phase map OK');
+  }
+  if (process.env.THERMALVISION_VOLUME_CSV) {
+    await click('#research');
+    await p.select('#tvVolumeUnit', 'mm');
+    await (await p.$('#tvVolumeFile')).uploadFile(resolve(process.env.THERMALVISION_VOLUME_CSV));
+    await p.waitForSelector('#tvVolumeXY');
+    assert.match(await get('#tvVolumeStatus'), /4 × 4 × 4.*13/);
+    for (const plane of ['XY', 'XZ', 'YZ'])
+      assert.equal(await p.$eval('#tvVolume' + plane, (e) => e.width * e.height), 16);
+    await click('#close');
+    console.log('COMSOL 6 volumetric solver samples -> UI -> three orthogonal planes OK');
+  }
+  if (process.env.THERMALVISION_FLIR_CSV) {
+    await open(resolve(process.env.THERMALVISION_FLIR_CSV));
+    assert.match(await get('#shape'), /8 × 6 px.*10 帧/);
+    assert.equal(await p.$eval('#pitch', (e) => +e.value), 0.35);
+    console.log('Synthetic FLIR calibration container series -> UI OK');
+  }
   console.log('Blank control, custom disk, CSV, malformed input and ZIP project reopen OK');
   for (const width of [1920, 1280, 1024, 768, 390, 360, 320]) {
     await p.setViewport({ width, height: width > 1400 ? 1080 : 800 });

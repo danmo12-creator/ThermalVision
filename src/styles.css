@@ -400,7 +400,7 @@ article h2 {
   min-height: 0;
   flex: 1;
 }
-canvas {
+.view > canvas {
   width: 100%;
   height: 100%;
   display: block;
@@ -845,9 +845,8 @@ progress {
     padding: 0 7px;
     gap: 4px;
   }
-  header .plain {
-    font-size: 0;
-    gap: 0;
+  header .plain span {
+    display: none;
   }
   aside {
     display: block;
@@ -956,6 +955,9 @@ progress {
   }
 }
 @media (max-width: 430px) {
+  #export {
+    padding-inline: 7px;
+  }
   #language {
     padding: 0 6px;
   }
@@ -970,7 +972,7 @@ progress {
     padding-inline: 6px;
   }
 }
-@media (max-width: 370px) {
+@media (max-width: 385px) {
   .brand {
     font-size: 16px;
   }
@@ -1035,7 +1037,7 @@ progress {
     display: none;
   }
 }
-@media (max-width: 370px) {
+@media (max-width: 385px) {
   html:lang(en) .table h2 {
     font-size: 12px;
   }
@@ -1409,4 +1411,76 @@ body:has(#studio[open]) {
   .stFoot {
     gap: 2px;
   }
+}
+
+#research {
+  width: 100%;
+  margin-top: 9px;
+  color: var(--accent);
+  background: var(--focus);
+}
+.ppt-controls {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+#content .ppt-controls label {
+  margin: 0;
+}
+#pptBin {
+  width: 72px;
+  min-height: 35px;
+  padding: 4px 7px;
+  background: var(--bg);
+  border: 1px solid #385064;
+  border-radius: 6px;
+}
+#pptRun {
+  background: var(--focus);
+  color: var(--accent);
+}
+.research-maps:not([hidden]) {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(180px, 100%), 1fr));
+  gap: 12px;
+  margin: 0.75rem 0;
+}
+.research-maps figure {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  min-width: 0;
+}
+.research-maps canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+  image-rendering: pixelated;
+  outline: 1px solid #385064;
+  cursor: crosshair;
+}
+.research-maps figcaption {
+  font-size: 0.82rem;
+  color: #bccbda;
+  margin-bottom: 5px;
+}
+#refFile {
+  display: block;
+  max-width: 100%;
+  margin-top: 8px;
+}
+#refSummary,
+#pptSummary {
+  margin: 0.5rem 0;
+  overflow-wrap: anywhere;
+}
+#pptReadout {
+  font-size: 13px;
+  white-space: normal;
+  background: var(--focus);
+  color: var(--accent);
+  border-radius: 6px;
+  padding: 8px 12px;
 }

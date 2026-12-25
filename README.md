@@ -1,10 +1,16 @@
 # ThermalVision · 脉冲热成像反演工作台
 
+**从表面温度，洞察内部结构。**
+
+*From Surface Heat to Hidden Geometry.*
+
 **用连续的表面温差图，估计薄层隔热异常的位置和埋深。** 内置可重复的三维热传导模拟和无缺陷对照，支持导入自己的实验数据。默认中文，右上角可切换英文。全部计算在浏览器本地运行。
 
 ![工作台实测截图](docs/preview.png)
 
 ## 直接使用
+
+[在线打开 ThermalVision 1.2](https://danmo-nmc.rth1.xyz/thermalvision.html) · [数据导入指南与离线工具包](https://danmo-nmc.rth1.xyz/thermalvision-guide.html) · [GitHub 发布页](https://github.com/danmo12-creator/ThermalVision/releases)
 
 下载便携包后完整解压，双击 **ThermalVision.html**。如果下载的是整个代码仓库，双击根目录的 **index.html** 即可。推荐近期的 Edge 或 Chrome。无需安装 Node.js，无需服务器、账号或网络。
 
@@ -15,6 +21,19 @@
 5. **导出结果** 可保存完整 ZIP，含可重算的项目、参数、表格及图像。关闭或刷新前请导出。
 
 [中文说明](docs/使用说明.txt) · [算法、格式与验证](docs/方法说明.md) · [示例 CSV](examples/standard.csv) · [真值对照](docs/comparison.png) · [敏感性分析](docs/sensitivity.png)
+
+## 1.2：把真实输入接进同一个工作台
+
+打开 **科研分析**，选择频点并点击 **计算幅值 / 相位**。将鼠标移到图上或轻触屏幕，即可读取该像素的坐标、幅值和相位。更换频点后需重新计算才能导出 CSV。也可以导入独立测量的试块参考位置和深度，核对漏检、多检及已匹配缺陷的深度误差。所有原始数值留在本地。相位结果解释和参考表格式见[科研工具说明](docs/research.md)。
+
+拿到一组温差序列，打开离线网页就能选区、查看拟合曲线、测量三维距离，并与独立试块的参考数据逐项对照。整个过程无需训练模型或编写求解脚本。实物精度仍需通过仪器校准、材料定标和标准试块盲测来验证。
+
+| 用户手里的材料 | 能做什么 | 限制 |
+|---|---|---|
+| FLIR 带辐射信息的 JPEG 序列 | [本地提取原始数据](docs/flir.md)，按逐帧参考区转温差 | 仅验证部分未压缩 FFF 格式；不从普通彩色图片猜温度 |
+| 已求解的 COMSOL 瞬态温度模型 | [从 MPH 指定坐标网格采样](docs/comsol.md)，导出工作台 CSV | 可选桥接依赖本机 COMSOL 许可与 Python；不是浏览器内的求解器 |
+| 三维网格温度序列 | [在工作台逐层浏览 XY、XZ、YZ 三个截面](docs/field.md)，查看指定点温度 | 只读带坐标和温度单位的完整规则网格；不是从单张热图恢复内部温度 |
+| 标准试块尺寸或缺陷图纸 | [参考 CSV](examples/reference.csv)，以毫米核对模型估计 | 示例是模拟真值；尚未与实体标准缺陷试块完成盲测 |
 
 ## 三维精查
 

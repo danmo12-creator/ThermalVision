@@ -13,7 +13,7 @@
   <div class="spacer"></div>
   <span class="status"><i></i>本地计算</span>
   <button id="language" title="English / 中文" aria-label="English / 中文">EN</button>
-  <button id="help" title="使用指南" aria-label="使用指南" class="plain" data-ico="book">使用指南</button>
+  <button id="help" title="使用指南" aria-label="使用指南" class="plain" data-ico="book"><span>使用指南</span></button>
   <button id="export" data-ico="out">导出结果</button>
 </header>
 <main>
@@ -22,6 +22,7 @@
    <h2 data-ico="db">实验数据</h2>
    <div class="dataset"><span class="tag" id="type">模拟</span><strong id="filename">三缺陷标准试样</strong><div id="shape" class="mono"></div></div>
    <div class="btns"><button id="import" data-ico="in">导入数据</button><button id="sim" data-ico="cube">模拟试样</button></div>
+   <button type="button" id="research" data-ico="pulse">科研分析</button>
    <input id="file" type="file" accept=".csv,.tsv,.txt,.json" hidden>
    <button id="example" class="text" data-ico="download">下载示例 CSV</button>
   </section>
@@ -74,7 +75,7 @@
     <div id="message"></div>
    </article>
   </div>
-  <footer><span>研究用途 · 估计值依赖材料参数与模型假设</span><span class="mono">THERMALVISION &nbsp; 1.1</span></footer>
+  <footer><span>研究用途 · 估计值依赖材料参数与模型假设</span><span class="mono">THERMALVISION &nbsp; 1.2</span></footer>
  </div>
 </main>
 <dialog id="studio" aria-labelledby="studioTitle">
